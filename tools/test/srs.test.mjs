@@ -102,6 +102,8 @@ test('라우터: 세션 경로와 쿼리 파라미터', () => {
   assert.deepEqual(parseLocation('#/session?subject=S1'), { id: 'session', tab: 'practice', params: { subject: 'S1' } });
   assert.deepEqual(parseLocation('#/session'), { id: 'session', tab: 'practice', params: {} });
   assert.equal(parseLocation('#/quests').id, 'quests');
-  assert.equal(parseLocation('#/zzz').id, 'map');
+  assert.equal(parseLocation('#/zzz').id, 'practice');
+  assert.equal(parseLocation('').id, 'practice');
+  assert.equal(parseLocation('#/map').id, 'map');
   assert.equal(parseRoute('#/session?subject=M'), 'practice');
 });

@@ -5,7 +5,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { parseRoute } from '../../js/router.js';
-import { TABS } from '../../js/tabs.js';
+import { TABS, DEFAULT_TAB } from '../../js/tabs.js';
 import { selectCards, resolveDevMode, loadAll, DataError, validateCardsDoc, fetchJson } from '../../js/data.js';
 import { isConfigValid, isDatabaseConfigured, authErrorMessage, createAuth, validateEmail, validateCredentials } from '../../js/auth.js';
 import { firebaseConfig } from '../../js/firebase-config.js';
@@ -22,13 +22,16 @@ function walk(dir, acc = []) {
   return acc;
 }
 
-test('라우터: 탭 5개, 알 수 없는 해시는 맵으로', () => {
+test('라우터: 탭 5개, 해시가 없거나 알 수 없으면 학습(연습) 탭으로', () => {
   assert.equal(TABS.length, 5);
   assert.equal(parseRoute('#/quests'), 'quests');
   assert.equal(parseRoute('#stats'), 'stats');
-  assert.equal(parseRoute('#/nope'), 'map');
-  assert.equal(parseRoute(''), 'map');
-  assert.equal(parseRoute(undefined), 'map');
+  // 앱을 열면(해시 없음) 학습(연습) 탭이 가장 먼저 보인다. 알 수 없는 주소도 같은 곳으로 돌아온다.
+  assert.equal(DEFAULT_TAB, 'practice');
+  assert.equal(parseRoute('#/nope'), 'practice');
+  assert.equal(parseRoute(''), 'practice');
+  assert.equal(parseRoute(undefined), 'practice');
+  assert.equal(parseRoute('#/map'), 'map'); // 맵 탭은 그대로 선택 가능
 });
 
 test('카드 선택: 정식은 검수 OK만, 개발은 전체', () => {
@@ -248,4 +251,10 @@ test('index.html: 필수 메타와 모든 로컬 참조 파일 존재', () => {
   for (const r of refs) assert.ok(existsSync(join(ROOT, r)), `index.html 참조 파일 없음: ${r}`);
   assert.equal(relative(ROOT, join(ROOT, '.nojekyll')), '.nojekyll');
   assert.ok(existsSync(join(ROOT, '.nojekyll')));
+});
+
+test('시작 화면: main.js가 초기 경로를 DEFAULT_TAB으로 설정하고, 매니페스트 시작 주소에는 해시가 없다', () => {
+  const main = read('js/main.js');
+  assert.match(main, /route:\s*\{\s*id:\s*DEFAULT_TAB,\s*tab:\s*DEFAULT_TAB/);
+  assert.equal(JSON.parse(read('manifest.json')).start_url, './'); // 해시 없는 주소로 열리므로 항상 기본 탭
 });

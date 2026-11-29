@@ -2,7 +2,8 @@
 const svg = (inner) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
 
-export const DEFAULT_TAB = 'map';
+/** 앱을 열면 가장 먼저 보이는 탭: 학습(연습). 해시가 없거나 알 수 없는 주소일 때도 여기로 돌아온다. */
+export const DEFAULT_TAB = 'practice';
 
 export const TABS = [
   { id: 'map', label: '맵', icon: svg('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>') },

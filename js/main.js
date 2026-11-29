@@ -1,5 +1,5 @@
 import { APP_VERSION } from './version.js';
-import { TABS } from './tabs.js';
+import { TABS, DEFAULT_TAB } from './tabs.js';
 import { startRouter, FULLSCREEN_ROUTES } from './router.js';
 import { h, clear, iconNode } from './dom.js';
 import { loadAll, resolveDevMode } from './data.js';
@@ -26,7 +26,7 @@ const VIEWS = {
 const auth = createAuth();
 const store = createStore();
 const sync = createSync({ store, auth, config: firebaseConfig });
-const app = { data: null, auth, store, sync, runner: null, focusedRoute: null, rerender: () => {}, swReg: null, route: { id: 'map', tab: 'map', params: {} } };
+const app = { data: null, auth, store, sync, runner: null, focusedRoute: null, rerender: () => {}, swReg: null, route: { id: DEFAULT_TAB, tab: DEFAULT_TAB, params: {} } };
 app.runner = createQuestRunner({ store, getData: () => app.data });
 
 function safeStorage() {
@@ -127,7 +127,7 @@ async function boot() {
       else if (e.kind === 'daily') showToast(`일일 퀘스트 달성! ${e.quest.title} +${e.xp} XP`, { kind: 'good' });
       else if (e.kind === 'summary' && e.levelUp) showToast(`레벨 업! Lv.${e.level}`, { kind: 'level', ms: 6000 });
     }
-    if (['map', 'quests', 'profile'].includes(app.route.id)) renderRoute(app.route);
+    if (['practice', 'map', 'quests', 'stats', 'profile'].includes(app.route.id)) renderRoute(app.route);
   });
 
   auth.subscribe(() => {
